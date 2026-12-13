@@ -239,7 +239,7 @@
               당일 로열층 잔여 세대와 <strong class="text-bronze-600">상세 계약 혜택</strong>을 우선 안내해 드립니다.
             </p>
 
-            <form id="quickVipForm" name="parklane-quick-vip" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="mt-4 space-y-3.5">
+            <form id="quickVipForm" name="parklane-quick-vip" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="mt-4 space-y-3.5">
               <p class="hidden"><label>Don't fill this out if you're human: <input name="bot-field" /></label></p>
               <input type="hidden" name="source" value="hero-quick-card" />
 
@@ -606,7 +606,7 @@
       </div>
 
       <div class="bg-white text-slate-900 rounded-3xl shadow-2xl p-6 sm:p-10 border border-bronze-400/35 reveal">
-        <form id="mainReservationForm" name="parklane-reservation" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="space-y-6">
+        <form id="mainReservationForm" name="parklane-reservation" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="space-y-6">
           <p class="hidden"><label>Don't fill this out if you're human: <input name="bot-field" /></label></p>
           <input type="hidden" name="source" value="main-reservation-form" />
           <input type="hidden" id="consultModeInput" name="consultMode" value="방문예약 + 구경 선물 신청" />
@@ -1044,14 +1044,29 @@
         && !window.location.hostname.includes('localhost');
 
       if (isLiveHost) {
+        const params = new URLSearchParams();
+        params.set('form-name', formEl.getAttribute('name') || '');
+        for (const [k, v] of formData.entries()) {
+          if (k === 'form-name') continue;
+          if (k === 'bot-field' && !String(v).trim()) continue;
+          params.append(k, String(v));
+        }
+        const encodedBody = params.toString();
         try {
-          const res = await fetch('/', {
+          let res = await fetch('/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams(formData).toString()
+            body: encodedBody
           });
           if (!res.ok) {
-            showToast('전송 중 일시적인 오류가 발생했습니다. 1666-6093으로 문의해 주세요.');
+            res = await fetch('/__forms.html', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: encodedBody
+            });
+          }
+          if (!res.ok) {
+            showToast(`전송 오류(${res.status})가 발생했습니다. 1666-6093으로 문의해 주세요.`);
             return;
           }
         } catch {
@@ -1217,8 +1232,7 @@
   </script>
 
   <!-- Powerlink Click-Fraud Alert Hidden Netlify Form -->
-  <form name="click-fraud-alert" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
-    <input type="hidden" name="form-name" value="click-fraud-alert" />
+  <form name="click-fraud-alert" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="hidden">
     <input type="text" name="bot-field" />
     <input type="text" name="siteName" />
     <input type="text" name="ip" />
@@ -1416,5 +1430,6 @@
     })();
   </script>
 
+  <!-- netlify-forms-ready: 2026-12-13-parklane-v2 -->
 </body>
 </html>
