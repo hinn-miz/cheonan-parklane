@@ -91,8 +91,23 @@
       body { padding-bottom: 68px; }
     }
   </style>
+  <!-- Meta Pixel Code (천안 동일하이빌 파크레인: 1586863759875067) -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1586863759875067');
+    fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
 </head>
 <body class="antialiased selection:bg-bronze-500/20 selection:text-obsidian-900">
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1586863759875067&ev=PageView&noscript=1" alt="" /></noscript>
 
   <!-- Sticky Header -->
   <header class="fixed top-0 inset-x-0 z-40 glass-nav border-b border-white/10">
@@ -1075,6 +1090,15 @@
         }
       }
 
+      if (typeof window.fbq === 'function') {
+        try {
+          window.fbq('track', 'Lead', {
+            content_name: getSummary(formData) || '천안 동일하이빌 파크레인 방문예약',
+            content_category: 'cheonan-parklane'
+          });
+        } catch {}
+      }
+
       document.getElementById('successSummary').innerHTML =
         `<strong>${name}</strong>님 (${phone})<br />신청 항목: <strong>${getSummary(formData)}</strong>`;
       document.getElementById('successModal').classList.remove('hidden');
@@ -1083,6 +1107,20 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
+      document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+        link.addEventListener('click', () => {
+          if (typeof window.fbq === 'function') {
+            try {
+              window.fbq('track', 'Contact', {
+                content_name: '천안 동일하이빌 파크레인 1666-6093 전화상담',
+                content_category: 'cheonan-parklane'
+              });
+            } catch {}
+          }
+        });
+      });
+
+
 
       renderUnitTabs();
       renderUnitCard();
