@@ -1443,18 +1443,7 @@
           const ip = (data && data.ip) || 'unknown';
           const effectiveCount = (data && data.effectiveCount) || clientCount;
           const timestampKst = (data && data.timestampKst) || new Date().toLocaleString('ko-KR');
-          if (effectiveCount >= 2 || isTest) {
-            reportToNetlifyForm({
-              siteName: SITE_NAME,
-              ip,
-              repeatCount: effectiveCount,
-              keyword: nKeyword,
-              query: nQuery,
-              rank: nRank,
-              media: nMedia,
-              timestampKst,
-            });
-          }
+         
           if (effectiveCount >= 3 || isTest) {
             showDeterrentBanner(ip, effectiveCount);
           }
