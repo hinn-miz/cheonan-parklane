@@ -255,6 +255,12 @@
             </p>
 
             <form id="quickVipForm" name="parklane-quick-vip" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="mt-4 space-y-3.5">
+              <!-- 유입경로 자동 추적 숨김 필드 -->
+              <input type="hidden" name="trafficChannel" value="" />
+              <input type="hidden" name="adKeyword" value="" />
+              <input type="hidden" name="searchQuery" value="" />
+              <input type="hidden" name="adDetail" value="" />
+              <input type="hidden" name="landingReferrer" value="" />
               <p class="hidden"><label>Don't fill this out if you're human: <input name="bot-field" /></label></p>
               <input type="hidden" name="source" value="hero-quick-card" />
 
@@ -622,6 +628,12 @@
 
       <div class="bg-white text-slate-900 rounded-3xl shadow-2xl p-6 sm:p-10 border border-bronze-400/35 reveal">
         <form id="mainReservationForm" name="parklane-reservation" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="space-y-6">
+              <!-- 유입경로 자동 추적 숨김 필드 -->
+              <input type="hidden" name="trafficChannel" value="" />
+              <input type="hidden" name="adKeyword" value="" />
+              <input type="hidden" name="searchQuery" value="" />
+              <input type="hidden" name="adDetail" value="" />
+              <input type="hidden" name="landingReferrer" value="" />
           <p class="hidden"><label>Don't fill this out if you're human: <input name="bot-field" /></label></p>
           <input type="hidden" name="source" value="main-reservation-form" />
           <input type="hidden" id="consultModeInput" name="consultMode" value="방문예약 + 구경 선물 신청" />
@@ -1465,5 +1477,153 @@
   </script>
   <noscript><img alt="Logger Script" width="1" height="1" src="https://ssl.logger.co.kr/tracker.1.tsp?u=115911&amp;js=N"/></noscript>
   <!-- END OF LOGGER TRACKING SCRIPT -->
+
+  <!-- Visitor Traffic Source Attribution Tracker (v1) -->
+  <script>
+    (function () {
+      const STORE_KEY = 'parklane_traffic_attr_v1';
+      const TTL_MS = 24 * 60 * 60 * 1000;
+
+      function parseSearchQueryFromRef(refUrl) {
+        if (!refUrl) return '';
+        try {
+          const u = new URL(refUrl);
+          return u.searchParams.get('query') || u.searchParams.get('q') || u.searchParams.get('p') || '';
+        } catch {
+          return '';
+        }
+      }
+
+      function detectAttribution() {
+        const params = new URLSearchParams(window.location.search);
+        const ref = document.referrer || '';
+        let refHost = '';
+        try { refHost = ref ? new URL(ref).hostname.toLowerCase() : ''; } catch {}
+
+        const nMedia = params.get('n_media') || '';
+        const nQuery = params.get('n_query') || '';
+        const nKeyword = params.get('n_keyword') || '';
+        const nRank = params.get('n_rank') || '';
+        const nAdGroup = params.get('n_ad_group') || '';
+        const nAd = params.get('n_ad') || '';
+        const naPm = params.get('NaPm') || '';
+        const fbclid = params.get('fbclid') || '';
+        const gclid = params.get('gclid') || '';
+        const utmSource = params.get('utm_source') || '';
+        const utmMedium = params.get('utm_medium') || '';
+        const utmCampaign = params.get('utm_campaign') || '';
+        const utmContent = params.get('utm_content') || '';
+        const utmTerm = params.get('utm_term') || '';
+
+        const isPowerlink = Boolean(nMedia || nKeyword || nQuery || nRank || nAdGroup || nAd || naPm);
+        const isMeta = Boolean(
+          fbclid ||
+          /fb|facebook|ig|insta|meta/i.test(utmSource) ||
+          /(facebook|instagram|fb)\.com$/i.test(refHost) ||
+          refHost.includes('instagram') || refHost.includes('facebook')
+        );
+        const isGoogleAd = Boolean(gclid || (/google/i.test(utmSource) && /cpc|ppc|paid/i.test(utmMedium)));
+        const isNaverOrganic = !isPowerlink && (refHost.includes('search.naver.com') || refHost === 'm.naver.com' || refHost === 'www.naver.com');
+        const isNaverSocial = refHost.includes('blog.naver.com') || refHost.includes('cafe.naver.com');
+        const isGoogleOrganic = !isGoogleAd && refHost.includes('google.');
+        const isDaumKakao = refHost.includes('daum.net') || refHost.includes('kakao');
+
+        let channel = '직접유입(URL/북마크/카톡 등)';
+        if (isPowerlink) channel = '네이버 검색광고(파워링크)';
+        else if (isMeta) channel = '메타(인스타·페북) 광고';
+        else if (isGoogleAd) channel = '구글 검색광고';
+        else if (utmSource) channel = `UTM(${utmSource}${utmMedium ? '/' + utmMedium : ''})`;
+        else if (isNaverOrganic) channel = '네이버 자연검색';
+        else if (isNaverSocial) channel = '네이버 블로그/카페';
+        else if (isGoogleOrganic) channel = '구글 자연검색';
+        else if (isDaumKakao) channel = '다음/카카오';
+        else if (refHost && refHost !== window.location.hostname.toLowerCase()) channel = `외부유입(${refHost})`;
+
+        const keyword = nKeyword || utmTerm || '-';
+        const query = nQuery || parseSearchQueryFromRef(ref) || '-';
+
+        const details = [];
+        if (nRank) details.push('순위:' + nRank);
+        if (nMedia) details.push('매체:' + nMedia);
+        if (utmCampaign) details.push('캠페인:' + utmCampaign);
+        if (utmContent) details.push('소재:' + utmContent);
+        if (fbclid) details.push('fbclid');
+        if (gclid) details.push('gclid');
+
+        const isPaidOrTagged = Boolean(isPowerlink || isMeta || isGoogleAd || utmSource);
+        return {
+          ts: Date.now(),
+          isPaidOrTagged,
+          trafficChannel: channel,
+          adKeyword: keyword,
+          searchQuery: query,
+          adDetail: details.length ? details.join(' | ') : '-',
+          landingReferrer: (ref || '직접유입') + ' | ' + window.location.href
+        };
+      }
+
+      function getSavedAttr() {
+        try {
+          const raw = sessionStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.ts && (Date.now() - parsed.ts) < TTL_MS) return parsed;
+        } catch {}
+        return null;
+      }
+
+      function saveAttr(attr) {
+        const s = JSON.stringify(attr);
+        try { sessionStorage.setItem(STORE_KEY, s); } catch {}
+        try { localStorage.setItem(STORE_KEY, s); } catch {}
+      }
+
+      const current = detectAttribution();
+      const prev = getSavedAttr();
+      // 새 광고/UTM 파라미터가 있으면 최신 값으로 덮어쓰고, 없으면 기존 24시간 내 유입 기록 유지
+      const activeAttr = (current.isPaidOrTagged || !prev) ? current : prev;
+      saveAttr(activeAttr);
+
+      function fillFormFields(form) {
+        if (!form) return;
+        const a = getSavedAttr() || activeAttr;
+        const map = {
+          trafficChannel: a.trafficChannel,
+          adKeyword: a.adKeyword,
+          searchQuery: a.searchQuery,
+          adDetail: a.adDetail,
+          landingReferrer: a.landingReferrer
+        };
+        Object.keys(map).forEach((name) => {
+          let inp = form.querySelector(`input[name="${name}"]`);
+          if (!inp) {
+            inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = name;
+            form.appendChild(inp);
+          }
+          inp.value = map[name] || '';
+        });
+      }
+
+      function bindAllForms() {
+        ['quickVipForm', 'mainReservationForm'].forEach((id) => {
+          const form = document.getElementById(id);
+          if (!form) return;
+          fillFormFields(form);
+          // capture=true로 기존 submit 핸들러보다 먼저 실행되어 항상 최신 유입경로를 채움
+          form.addEventListener('submit', () => fillFormFields(form), true);
+          form.addEventListener('reset', () => setTimeout(() => fillFormFields(form), 0));
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindAllForms);
+      } else {
+        bindAllForms();
+      }
+    })();
+  </script>
+
 </body>
 </html>
